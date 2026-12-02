@@ -28,4 +28,9 @@ public class Adulte implements Stade {
 	public Optional<Role> getRole() {
 		return Optional.of(this.role);
 	}
+
+	@Override
+	public void passerUnJour(Fourmi fourmi, Colonie colonie) {
+		// T3 : mort à la fin de la durée de vie, sinon la catégorie agit
+	}
 }

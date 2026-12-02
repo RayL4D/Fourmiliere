@@ -7,7 +7,8 @@ import java.util.Optional;
  *
  * Une fourmi possède un stade. Quand elle change de stade, on remplace
  * cet objet Stade, mais la fourmi reste le même objet (patron État).
- * Les comportements propres à chaque stade seront ajoutés à l'étape 2.
+ * Chaque fourmi a sa propre instance de Stade (ne pas la partager) :
+ * un stade peut mémoriser des informations, comme ses jours écoulés.
  */
 public interface Stade {
 
@@ -21,4 +22,10 @@ public interface Stade {
 	 * Seul un adulte a une catégorie : pour les autres stades, l'Optional est vide.
 	 */
 	public Optional<Role> getRole();
+
+	/**
+	 * Comportement du stade pendant une journée. Le stade peut faire changer
+	 * la fourmi de stade (fourmi.changerStade) ou la faire mourir (fourmi.mourir).
+	 */
+	public void passerUnJour(Fourmi fourmi, Colonie colonie);
 }
