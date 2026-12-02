@@ -17,6 +17,7 @@ public class Parametres {
 	private int dureeLarve;
 	private int dureeNymphe;
 	private int oeufsParJour;
+	private int seuilAdultesPourSexues;
 	private final Map<TypeRole, Integer> dureesVie;
 	private final Map<TypeRole, Double> proportions;
 
@@ -25,6 +26,9 @@ public class Parametres {
 		this.dureeLarve = 10;
 		this.dureeNymphe = 17;
 		this.oeufsParJour = 2;
+
+		// Une jeune colonie ne produit pas de sexués : il faut d'abord assez d'adultes
+		this.seuilAdultesPourSexues = 50;
 
 		// Durée de vie adulte en jours, comptée à partir du passage à l'âge adulte
 		this.dureesVie = new EnumMap<TypeRole, Integer>(TypeRole.class);
@@ -77,6 +81,22 @@ public class Parametres {
 			throw new IllegalArgumentException("Le nombre d'oeufs par jour ne peut pas être négatif : " + nombre);
 		}
 		this.oeufsParJour = nombre;
+	}
+
+	/**
+	 * Nombre minimal d'adultes dans la colonie pour que des sexués
+	 * puissent être produits (la proportion des catégories dépend
+	 * du développement de la colonie).
+	 */
+	public int getSeuilAdultesPourSexues() {
+		return this.seuilAdultesPourSexues;
+	}
+
+	public void setSeuilAdultesPourSexues(int nombreAdultes) {
+		if (nombreAdultes < 0) {
+			throw new IllegalArgumentException("Le seuil d'adultes ne peut pas être négatif : " + nombreAdultes);
+		}
+		this.seuilAdultesPourSexues = nombreAdultes;
 	}
 
 	public int getDureeVie(TypeRole typeRole) {

@@ -19,6 +19,7 @@ public class Colonie {
 	private final List<EcouteurColonie> listeEcouteurs;
 	private final Parametres parametres;
 	private final Random hasard;
+	private final AttributionRoles attributionRoles;
 	private int prochainIdentifiant;
 	private int jour;
 
@@ -42,6 +43,7 @@ public class Colonie {
 		this.listeEcouteurs = new ArrayList<EcouteurColonie>();
 		this.parametres = parametres;
 		this.hasard = hasard;
+		this.attributionRoles = new AttributionRoles(parametres, hasard);
 		this.prochainIdentifiant = 1;
 		this.jour = 0;
 	}
@@ -150,11 +152,12 @@ public class Colonie {
 	}
 
 	/**
-	 * Catégorie donnée à une nymphe qui devient adulte.
-	 * Bouchon provisoire : T2 le remplace par un tirage selon les proportions.
+	 * Catégorie donnée à une nymphe qui devient adulte : tirage au sort
+	 * selon les proportions, qui tient compte du nombre d'adultes de la colonie.
 	 */
 	Role attribuerRole() {
-		return new Ouvriere();
+		int nombreAdultes = this.getRecensement().getNombre(TypeStade.ADULTE);
+		return this.attributionRoles.choisirRole(nombreAdultes);
 	}
 
 	/**

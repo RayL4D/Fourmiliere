@@ -73,4 +73,15 @@ public class ParametresTest {
 
 		assertEquals(3, parametres.getDureeOeuf());
 	}
+
+	@Test
+	public void testLeSeuilDAdultesPourLesSexues() {
+		Parametres parametres = new Parametres();
+		assertEquals(50, parametres.getSeuilAdultesPourSexues());
+
+		parametres.setSeuilAdultesPourSexues(0);
+		assertEquals(0, parametres.getSeuilAdultesPourSexues());
+
+		assertThrows(IllegalArgumentException.class, () -> parametres.setSeuilAdultesPourSexues(-1));
+	}
 }
