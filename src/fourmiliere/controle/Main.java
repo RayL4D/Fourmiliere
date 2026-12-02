@@ -16,6 +16,11 @@ import fourmiliere.vue.VueTexte;
  */
 public class Main {
 
+	private static final int JOURS_ENTRE_BILANS = 30;
+	// Sécurité : la démo s'arrête même si la colonie ne disparaît jamais
+	// (par exemple avec la durée de vie par défaut de la reine, 15 ans)
+	private static final int JOURS_MAXIMUM = 5 * 365;
+
 	public static void main(String[] args) {
 		Parametres parametres = new Parametres();
 		// Reine à durée de vie courte (90 jours) pour observer la fin de la colonie
@@ -30,9 +35,8 @@ public class Main {
 		vueTexte.afficherBilan();
 
 		// Progression par tranches de 30 jours jusqu'à la disparition complète
-		int pasDeBilan = 30;
-		while (colonie.getRecensement().getNombreTotal() > 0) {
-			colonie.avancer(pasDeBilan);
+		while (colonie.getRecensement().getNombreTotal() > 0 && colonie.getJour() < JOURS_MAXIMUM) {
+			colonie.avancer(JOURS_ENTRE_BILANS);
 			vueTexte.afficherBilan();
 		}
 	}

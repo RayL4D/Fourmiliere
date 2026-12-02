@@ -16,7 +16,7 @@ import fourmiliere.modele.TypeStade;
  * auprès du modèle (le Recensement) et compte les évènements survenus
  * depuis le bilan précédent grâce à {@link EcouteurColonie}.
  */
-public class VueTexte implements EcouteurColonie {
+public final class VueTexte implements EcouteurColonie {
 
 	private final Colonie colonie;
 	private final PrintStream sortie;

@@ -1,5 +1,7 @@
 package fourmiliere.modele;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -10,7 +12,9 @@ import java.util.Random;
  * environ 80 % d'ouvrières, 15 % de soldats et 5 % de sexués.
  *
  * La règle dépend aussi du développement de la colonie : tant qu'elle compte
- * moins d'adultes que le seuil fixé dans les Parametres, aucun sexué n'est produit.
+ * moins d'adultes que le seuil fixé dans les Parametres, aucun sexué n'est
+ * produit (sauf si c'est la seule catégorie possible, pour ne pas bloquer
+ * la simulation).
  *
  * Le générateur aléatoire est donné au constructeur : avec une graine fixe,
  * les tirages sont toujours les mêmes (tests et scénarios reproductibles).
@@ -32,70 +36,65 @@ public class AttributionRoles {
 	 * Tire au sort la catégorie d'un nouvel adulte.
 	 *
 	 * @param nombreAdultes nombre d'adultes actuellement dans la colonie
-	 * @return la catégorie choisie
-	 * @throws IllegalStateException si aucune catégorie n'est possible
-	 *                               (toutes les proportions valent 0)
+	 * @return la catégorie choisie (un nouvel objet)
+	 * @throws IllegalStateException si toutes les proportions valent 0
 	 */
 	public Role choisirRole(int nombreAdultes) {
-		// 1. Calcul du total des poids des catégories possibles
-		double total = 0;
-		for (TypeRole typeRole : TypeRole.values()) {
-			total = total + this.getPoids(typeRole, nombreAdultes);
-		}
+		Map<TypeRole, Double> poids = this.calculerPoids(nombreAdultes);
+		double total = somme(poids);
 		if (total <= 0) {
 			throw new IllegalStateException("Aucune catégorie possible : toutes les proportions valent 0");
 		}
 
-		// 2. Tirage d'un nombre entre 0 (inclus) et total (exclu)
+		// Nombre entre 0 (inclus) et total (exclu)
 		double tirage = this.hasard.nextDouble() * total;
+		return tirerType(poids, tirage).creerRole();
+	}
 
-		// 3. On cumule les poids jusqu'à dépasser le tirage.
-		// Exemple avec 0.80 / 0.15 / 0.05 : tirage 0.50 -> ouvrière,
-		// tirage 0.90 -> soldat, tirage 0.97 -> sexué
+	/**
+	 * Poids de chaque catégorie pour ce tirage : les proportions des
+	 * paramètres, sans les sexués si la colonie est encore jeune.
+	 */
+	private Map<TypeRole, Double> calculerPoids(int nombreAdultes) {
+		Map<TypeRole, Double> poids = new EnumMap<TypeRole, Double>(TypeRole.class);
+		for (TypeRole typeRole : TypeRole.values()) {
+			poids.put(typeRole, this.parametres.getProportion(typeRole));
+		}
+
+		boolean colonieJeune = nombreAdultes < this.parametres.getSeuilAdultesPourSexues();
+		boolean autreCategoriePossible = somme(poids) > poids.get(TypeRole.SEXUE);
+		if (colonieJeune && autreCategoriePossible) {
+			poids.put(TypeRole.SEXUE, 0.0);
+		}
+		return poids;
+	}
+
+	/**
+	 * On cumule les poids jusqu'à dépasser le tirage.
+	 * Exemple avec 0.80 / 0.15 / 0.05 : tirage 0.50 -> ouvrière,
+	 * tirage 0.90 -> soldat, tirage 0.97 -> sexué.
+	 */
+	private static TypeRole tirerType(Map<TypeRole, Double> poids, double tirage) {
 		double cumul = 0;
 		TypeRole dernierTypePossible = null;
 		for (TypeRole typeRole : TypeRole.values()) {
-			double poids = this.getPoids(typeRole, nombreAdultes);
-			if (poids > 0) {
-				cumul = cumul + poids;
+			if (poids.get(typeRole) > 0) {
+				cumul = cumul + poids.get(typeRole);
 				dernierTypePossible = typeRole;
 				if (tirage < cumul) {
-					return this.creerRole(typeRole);
+					return typeRole;
 				}
 			}
 		}
-
-		// Sécurité pour les arrondis des nombres décimaux : on prend la dernière catégorie possible
-		return this.creerRole(dernierTypePossible);
+		// Sécurité pour les arrondis des nombres décimaux
+		return dernierTypePossible;
 	}
 
-	/**
-	 * Poids d'une catégorie pour ce tirage : sa proportion, sauf pour les
-	 * sexués quand la colonie n'a pas encore assez d'adultes.
-	 */
-	private double getPoids(TypeRole typeRole, int nombreAdultes) {
-		if (typeRole == TypeRole.SEXUE && nombreAdultes < this.parametres.getSeuilAdultesPourSexues()) {
-			return 0;
+	private static double somme(Map<TypeRole, Double> poids) {
+		double total = 0;
+		for (double valeur : poids.values()) {
+			total = total + valeur;
 		}
-		return this.parametres.getProportion(typeRole);
-	}
-
-	/**
-	 * Crée l'objet catégorie correspondant au type tiré.
-	 * C'est le seul endroit du programme qui transforme un TypeRole en objet Role.
-	 */
-	private Role creerRole(TypeRole typeRole) {
-		switch (typeRole) {
-		case REINE:
-			return new Reine();
-		case OUVRIERE:
-			return new Ouvriere();
-		case SOLDAT:
-			return new Soldat();
-		case SEXUE:
-			return new Sexue();
-		default:
-			throw new IllegalArgumentException("Catégorie inconnue : " + typeRole);
-		}
+		return total;
 	}
 }

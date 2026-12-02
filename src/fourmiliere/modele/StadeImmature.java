@@ -42,13 +42,6 @@ public abstract class StadeImmature implements Stade {
 	}
 
 	/**
-	 * Nombre de jours déjà passés dans ce stade.
-	 */
-	public int getJoursDansLeStade() {
-		return this.joursDansLeStade;
-	}
-
-	/**
 	 * Durée du stade en jours, lue dans les paramètres de la simulation.
 	 */
 	protected abstract int getDuree(Parametres parametres);
