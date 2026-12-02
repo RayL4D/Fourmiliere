@@ -2,6 +2,8 @@ package fourmiliere.modele;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -80,5 +82,15 @@ public class ColonieTest {
 
 		assertEquals(1, ancienRecensement.getNombreTotal());
 		assertEquals(2, colonie.getRecensement().getNombreTotal());
+	}
+
+	@Test
+	public void testOnRetrouveUneFourmiParSonIdentifiant() {
+		Colonie colonie = new Colonie();
+		colonie.ajouterFourmi(new Oeuf());
+		Fourmi larve = colonie.ajouterFourmi(new Larve());
+
+		assertSame(larve, colonie.getFourmi(larve.getIdentifiant()).get());
+		assertTrue(colonie.getFourmi(99).isEmpty());
 	}
 }

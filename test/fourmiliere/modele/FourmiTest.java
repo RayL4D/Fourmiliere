@@ -1,8 +1,6 @@
 package fourmiliere.modele;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,48 +11,47 @@ public class FourmiTest {
 
 	@Test
 	public void testCreationFourmi() {
-		Larve larve = new Larve();
-		Fourmi fourmi = new Fourmi(7, larve);
+		Colonie colonie = new Colonie();
+		Fourmi fourmi = colonie.ajouterFourmi(new Larve());
 
-		assertEquals(7, fourmi.getIdentifiant());
+		assertEquals(1, fourmi.getIdentifiant());
 		assertEquals(0, fourmi.getAge());
-		assertSame(larve, fourmi.getStade());
-		assertEquals(TypeStade.LARVE, fourmi.getStade().getType());
+		assertEquals(TypeStade.LARVE, fourmi.getTypeStade());
 	}
 
 	@Test
 	public void testUneFourmiNonAdulteNAPasDeCategorie() {
-		Fourmi oeuf = new Fourmi(1, new Oeuf());
-		Fourmi larve = new Fourmi(2, new Larve());
-		Fourmi nymphe = new Fourmi(3, new Nymphe());
+		Colonie colonie = new Colonie();
 
-		assertFalse(oeuf.estAdulte());
-		assertFalse(larve.estAdulte());
-		assertFalse(nymphe.estAdulte());
-
-		assertNull(oeuf.getStade().getRole());
-		assertNull(larve.getStade().getRole());
-		assertNull(nymphe.getStade().getRole());
+		assertTrue(colonie.ajouterFourmi(new Oeuf()).getTypeRole().isEmpty());
+		assertTrue(colonie.ajouterFourmi(new Larve()).getTypeRole().isEmpty());
+		assertTrue(colonie.ajouterFourmi(new Nymphe()).getTypeRole().isEmpty());
 	}
 
 	@Test
 	public void testUnAdulteAUneCategorie() {
-		Fourmi fourmi = new Fourmi(1, new Adulte(new Ouvriere()));
+		Colonie colonie = new Colonie();
+		Fourmi fourmi = colonie.ajouterFourmi(new Adulte(new Ouvriere()));
 
-		assertTrue(fourmi.estAdulte());
-		assertEquals(TypeRole.OUVRIERE, fourmi.getStade().getRole().getType());
+		assertEquals(TypeStade.ADULTE, fourmi.getTypeStade());
+		assertEquals(TypeRole.OUVRIERE, fourmi.getTypeRole().get());
 	}
 
 	@Test
 	public void testChangerDeStadeConserveLaMemeFourmi() {
-		Fourmi fourmi = new Fourmi(5, new Oeuf());
-		fourmi.setAge(3);
+		Colonie colonie = new Colonie();
+		Fourmi fourmi = colonie.ajouterFourmi(new Nymphe());
+		int identifiant = fourmi.getIdentifiant();
 
-		fourmi.setStade(new Larve());
+		fourmi.changerStade(new Adulte(new Soldat()));
 
-		assertEquals(TypeStade.LARVE, fourmi.getStade().getType());
-		assertEquals(5, fourmi.getIdentifiant());
-		assertEquals(3, fourmi.getAge());
+		// La colonie contient toujours le même objet, pas une copie
+		assertSame(fourmi, colonie.getFourmi(identifiant).get());
+		assertEquals(identifiant, fourmi.getIdentifiant());
+		assertEquals(TypeStade.ADULTE, fourmi.getTypeStade());
+		assertEquals(TypeRole.SOLDAT, fourmi.getTypeRole().get());
+		assertEquals(1, colonie.getRecensement().getNombreTotal());
+		assertEquals(1, colonie.getRecensement().getNombre(TypeRole.SOLDAT));
 	}
 
 	@Test
@@ -64,12 +61,14 @@ public class FourmiTest {
 
 	@Test
 	public void testUneFourmiSansStadeEstRefusee() {
-		assertThrows(IllegalArgumentException.class, () -> new Fourmi(1, null));
+		Colonie colonie = new Colonie();
+		assertThrows(IllegalArgumentException.class, () -> colonie.ajouterFourmi(null));
 	}
 
 	@Test
 	public void testOnNePeutPasEnleverLeStadeDUneFourmi() {
-		Fourmi fourmi = new Fourmi(1, new Oeuf());
-		assertThrows(IllegalArgumentException.class, () -> fourmi.setStade(null));
+		Fourmi fourmi = new Colonie().ajouterFourmi(new Oeuf());
+		assertThrows(IllegalArgumentException.class, () -> fourmi.changerStade(null));
+		assertEquals(TypeStade.OEUF, fourmi.getTypeStade());
 	}
 }

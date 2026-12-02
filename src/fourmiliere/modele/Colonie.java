@@ -1,6 +1,8 @@
 package fourmiliere.modele;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * La colonie : elle crée ses fourmis et les regroupe.
@@ -10,7 +12,7 @@ import java.util.ArrayList;
  */
 public class Colonie {
 
-	private ArrayList<Fourmi> listeFourmis;
+	private final List<Fourmi> listeFourmis;
 	private int prochainIdentifiant;
 
 	public Colonie() {
@@ -27,6 +29,18 @@ public class Colonie {
 		this.prochainIdentifiant = this.prochainIdentifiant + 1;
 		this.listeFourmis.add(nouvelleFourmi);
 		return nouvelleFourmi;
+	}
+
+	/**
+	 * Retrouve une fourmi de la colonie par son identifiant.
+	 */
+	public Optional<Fourmi> getFourmi(int identifiant) {
+		for (Fourmi fourmi : this.listeFourmis) {
+			if (fourmi.getIdentifiant() == identifiant) {
+				return Optional.of(fourmi);
+			}
+		}
+		return Optional.empty();
 	}
 
 	/**

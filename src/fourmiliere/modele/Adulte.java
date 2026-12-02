@@ -1,5 +1,7 @@
 package fourmiliere.modele;
 
+import java.util.Optional;
+
 /**
  * Dernier stade de développement d'une fourmi.
  *
@@ -8,7 +10,7 @@ package fourmiliere.modele;
  */
 public class Adulte implements Stade {
 
-	private Role role;
+	private final Role role;
 
 	public Adulte(Role role) {
 		if (role == null) {
@@ -23,7 +25,7 @@ public class Adulte implements Stade {
 	}
 
 	@Override
-	public Role getRole() {
-		return this.role;
+	public Optional<Role> getRole() {
+		return Optional.of(this.role);
 	}
 }
