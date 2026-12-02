@@ -14,8 +14,9 @@ import java.util.Optional;
 public class Fourmi {
 
 	private final int identifiant;
-	private int age; // en jours, depuis la ponte (évoluera avec le temps à l'étape 2)
+	private int age; // en jours, depuis la ponte (ou l'installation dans la colonie)
 	private Stade stade;
+	private boolean vivante;
 
 	/**
 	 * Appelé uniquement par la colonie, qui garantit des identifiants uniques.
@@ -27,6 +28,7 @@ public class Fourmi {
 		this.identifiant = identifiant;
 		this.age = 0;
 		this.stade = stade;
+		this.vivante = true;
 	}
 
 	public int getIdentifiant() {
@@ -53,9 +55,32 @@ public class Fourmi {
 		return Optional.empty();
 	}
 
+	public boolean estVivante() {
+		return this.vivante;
+	}
+
+	/**
+	 * Une journée de la vie de la fourmi : elle vieillit d'un jour, puis son
+	 * stade agit. Une fourmi morte ne fait plus rien.
+	 */
+	void passerUnJour(Colonie colonie) {
+		if (!this.vivante) {
+			return;
+		}
+		this.age = this.age + 1;
+		this.stade.passerUnJour(this, colonie);
+	}
+
+	/**
+	 * La fourmi meurt ; la colonie la retirera à la fin de la journée.
+	 */
+	void mourir() {
+		this.vivante = false;
+	}
+
 	/**
 	 * Remplace le stade : la fourmi reste le même objet (patron État).
-	 * Sera appelé par les transitions de stade (étape 2).
+	 * Appelé par les stades lors des transitions.
 	 */
 	void changerStade(Stade nouveauStade) {
 		if (nouveauStade == null) {

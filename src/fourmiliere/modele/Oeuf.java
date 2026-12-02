@@ -1,11 +1,10 @@
 package fourmiliere.modele;
 
-import java.util.Optional;
-
 /**
  * Premier stade de développement d'une fourmi.
+ * Après dureeOeuf jours, l'oeuf devient une larve.
  */
-public class Oeuf implements Stade {
+public class Oeuf extends StadeImmature {
 
 	@Override
 	public TypeStade getType() {
@@ -13,8 +12,12 @@ public class Oeuf implements Stade {
 	}
 
 	@Override
-	public Optional<Role> getRole() {
-		// Pas encore de catégorie avant l'âge adulte
-		return Optional.empty();
+	protected int getDuree(Parametres parametres) {
+		return parametres.getDureeOeuf();
+	}
+
+	@Override
+	protected Stade creerStadeSuivant(Colonie colonie) {
+		return new Larve();
 	}
 }

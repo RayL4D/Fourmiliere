@@ -12,4 +12,11 @@ public interface Role {
 	 * Retourne le type de la catégorie (utile pour les bilans).
 	 */
 	public TypeRole getType();
+
+	/**
+	 * Action quotidienne d'un adulte selon sa catégorie (ex. la reine pond).
+	 * Ne fait rien par défaut.
+	 */
+	public default void agir(Fourmi fourmi, Colonie colonie) {
+	}
 }

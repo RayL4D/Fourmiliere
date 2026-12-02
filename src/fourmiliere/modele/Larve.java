@@ -1,11 +1,10 @@
 package fourmiliere.modele;
 
-import java.util.Optional;
-
 /**
  * Deuxième stade de développement d'une fourmi.
+ * Après dureeLarve jours, la larve devient une nymphe.
  */
-public class Larve implements Stade {
+public class Larve extends StadeImmature {
 
 	@Override
 	public TypeStade getType() {
@@ -13,8 +12,12 @@ public class Larve implements Stade {
 	}
 
 	@Override
-	public Optional<Role> getRole() {
-		// Pas encore de catégorie avant l'âge adulte
-		return Optional.empty();
+	protected int getDuree(Parametres parametres) {
+		return parametres.getDureeLarve();
+	}
+
+	@Override
+	protected Stade creerStadeSuivant(Colonie colonie) {
+		return new Nymphe();
 	}
 }
