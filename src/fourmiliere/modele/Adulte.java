@@ -11,12 +11,14 @@ import java.util.Optional;
 public class Adulte implements Stade {
 
 	private final Role role;
+	private int joursAdulte; // jours vécus depuis le passage à l'âge adulte
 
 	public Adulte(Role role) {
 		if (role == null) {
 			throw new IllegalArgumentException("Un adulte doit avoir une catégorie");
 		}
 		this.role = role;
+		this.joursAdulte = 0;
 	}
 
 	@Override
@@ -29,8 +31,19 @@ public class Adulte implements Stade {
 		return Optional.of(this.role);
 	}
 
+	/**
+	 * Une journée d'adulte : la fourmi meurt quand elle atteint la durée de
+	 * vie de sa catégorie (comptée depuis le passage adulte), sinon sa
+	 * catégorie agit (ex. la reine pond).
+	 */
 	@Override
 	public void passerUnJour(Fourmi fourmi, Colonie colonie) {
-		// T3 : mort à la fin de la durée de vie, sinon la catégorie agit
+		this.joursAdulte = this.joursAdulte + 1;
+		int dureeVie = colonie.getParametres().getDureeVie(this.role.getType());
+		if (this.joursAdulte >= dureeVie) {
+			fourmi.mourir();
+		} else {
+			this.role.agir(fourmi, colonie);
+		}
 	}
 }
