@@ -46,4 +46,23 @@ public class Adulte implements Stade {
 			this.role.agir(fourmi, colonie);
 		}
 	}
+
+	/**
+	 * Un pas d'adulte : la stratégie de sa catégorie choisit la prochaine
+	 * case. Une case hors grille, inaccessible (rocher) ou à plus d'une case
+	 * de distance est refusée.
+	 */
+	@Override
+	public void seDeplacer(Fourmi fourmi, Colonie colonie) {
+		Grille grille = colonie.getGrille();
+		Position actuelle = fourmi.getPosition();
+		Position prochaine = this.role.deplacement()
+				.prochainePosition(actuelle, grille, colonie.getHasard());
+		if (prochaine == null || !grille.estAccessible(prochaine)
+				|| actuelle.distance(prochaine) > 1) {
+			throw new IllegalStateException(
+					"Déplacement refusé : " + actuelle + " -> " + prochaine);
+		}
+		fourmi.deplacer(prochaine);
+	}
 }

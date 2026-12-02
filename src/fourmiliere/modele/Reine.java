@@ -22,4 +22,12 @@ public class Reine implements Role {
 			colonie.pondre();
 		}
 	}
+
+	/**
+	 * La reine reste au nid : elle ne bouge jamais.
+	 */
+	@Override
+	public StrategieDeplacement deplacement() {
+		return new SurPlace();
+	}
 }
