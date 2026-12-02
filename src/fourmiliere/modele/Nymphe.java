@@ -1,11 +1,11 @@
 package fourmiliere.modele;
 
-import java.util.Optional;
-
 /**
  * Troisième stade de développement d'une fourmi.
+ * Après dureeNymphe jours, la nymphe devient adulte : c'est à ce moment
+ * que la colonie lui attribue une catégorie (reine, ouvrière, soldat, sexuée).
  */
-public class Nymphe implements Stade {
+public class Nymphe extends StadeImmature {
 
 	@Override
 	public TypeStade getType() {
@@ -13,13 +13,13 @@ public class Nymphe implements Stade {
 	}
 
 	@Override
-	public Optional<Role> getRole() {
-		// Pas encore de catégorie avant l'âge adulte
-		return Optional.empty();
+	protected int getDuree(Parametres parametres) {
+		return parametres.getDureeNymphe();
 	}
 
 	@Override
-	public void passerUnJour(Fourmi fourmi, Colonie colonie) {
-		// T2 : devient adulte après dureeNymphe jours
+	protected Stade creerStadeSuivant(Colonie colonie) {
+		Role roleChoisi = colonie.attribuerRole();
+		return new Adulte(roleChoisi);
 	}
 }
