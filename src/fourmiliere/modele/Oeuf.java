@@ -17,4 +17,9 @@ public class Oeuf implements Stade {
 		// Pas encore de catégorie avant l'âge adulte
 		return Optional.empty();
 	}
+
+	@Override
+	public void passerUnJour(Fourmi fourmi, Colonie colonie) {
+		// T2 : devient larve après dureeOeuf jours
+	}
 }
