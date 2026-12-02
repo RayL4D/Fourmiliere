@@ -11,6 +11,9 @@ import java.util.Optional;
  *
  * Cette logique commune est écrite une seule fois ici. Chaque stade
  * fournit seulement ce qui lui est propre : sa durée et son stade suivant.
+ *
+ * Le couvain ne se déplace pas : il garde le comportement par défaut de
+ * Stade.seDeplacer (rester sur place).
  */
 public abstract class StadeImmature implements Stade {
 

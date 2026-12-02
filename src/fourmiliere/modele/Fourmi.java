@@ -8,8 +8,8 @@ import java.util.Optional;
  * La fourmi garde le même identifiant et reste le même objet toute sa vie.
  * Seul son stade (oeuf, larve, nymphe, adulte) change.
  *
- * Seul le modèle peut créer une fourmi ou changer son stade (visibilité
- * paquetage) : une vue ne peut que la consulter.
+ * Seul le modèle peut créer une fourmi, changer son stade ou la déplacer
+ * (visibilité paquetage) : une vue ne peut que la consulter.
  */
 public class Fourmi {
 
@@ -17,18 +17,23 @@ public class Fourmi {
 	private int age; // en jours, depuis la ponte (ou l'installation dans la colonie)
 	private Stade stade;
 	private boolean vivante;
+	private Position position;
 
 	/**
 	 * Appelé uniquement par la colonie, qui garantit des identifiants uniques.
 	 */
-	Fourmi(int identifiant, Stade stade) {
+	Fourmi(int identifiant, Stade stade, Position position) {
 		if (stade == null) {
 			throw new IllegalArgumentException("Une fourmi doit avoir un stade");
+		}
+		if (position == null) {
+			throw new IllegalArgumentException("Une fourmi doit avoir une position");
 		}
 		this.identifiant = identifiant;
 		this.age = 0;
 		this.stade = stade;
 		this.vivante = true;
+		this.position = position;
 	}
 
 	public int getIdentifiant() {
@@ -59,6 +64,10 @@ public class Fourmi {
 		return this.vivante;
 	}
 
+	public Position getPosition() {
+		return this.position;
+	}
+
 	/**
 	 * Une journée de la vie de la fourmi : elle vieillit d'un jour, puis son
 	 * stade agit. Une fourmi morte ne fait plus rien.
@@ -69,6 +78,27 @@ public class Fourmi {
 		}
 		this.age = this.age + 1;
 		this.stade.passerUnJour(this, colonie);
+	}
+
+	/**
+	 * Un pas de déplacement : c'est le stade qui décide (le couvain ne bouge
+	 * pas, un adulte suit sa stratégie). Une fourmi morte ne bouge plus.
+	 */
+	void seDeplacer(Colonie colonie) {
+		if (!this.vivante) {
+			return;
+		}
+		this.stade.seDeplacer(this, colonie);
+	}
+
+	/**
+	 * Place la fourmi sur une nouvelle position (appelé par son stade).
+	 */
+	void deplacer(Position nouvellePosition) {
+		if (nouvellePosition == null) {
+			throw new IllegalArgumentException("Une fourmi doit avoir une position");
+		}
+		this.position = nouvellePosition;
 	}
 
 	/**
