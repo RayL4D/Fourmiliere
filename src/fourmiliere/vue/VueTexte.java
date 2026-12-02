@@ -15,15 +15,14 @@ import fourmiliere.modele.TypeStade;
  */
 public class VueTexte {
 
-	private Colonie colonie;
-	private PrintStream sortie;
+	private final Colonie colonie;
+	private final PrintStream sortie;
 
 	/**
 	 * Vue qui écrit sur la console.
 	 */
 	public VueTexte(Colonie colonie) {
-		this.colonie = colonie;
-		this.sortie = System.out;
+		this(colonie, System.out);
 	}
 
 	/**
@@ -44,7 +43,7 @@ public class VueTexte {
 			this.sortie.println("  " + typeStade + " : " + recensement.getNombre(typeStade));
 		}
 
-		this.sortie.println("Adultes par categorie :");
+		this.sortie.println("Adultes par catégorie :");
 		for (TypeRole typeRole : TypeRole.values()) {
 			this.sortie.println("  " + typeRole + " : " + recensement.getNombre(typeRole));
 		}

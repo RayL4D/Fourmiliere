@@ -1,12 +1,11 @@
 package fourmiliere.modele;
 
+import java.util.Optional;
+
 /**
  * Deuxième stade de développement d'une fourmi.
  */
 public class Larve implements Stade {
-
-	public Larve() {
-	}
 
 	@Override
 	public TypeStade getType() {
@@ -14,8 +13,8 @@ public class Larve implements Stade {
 	}
 
 	@Override
-	public Role getRole() {
-		// Une larve n'a pas encore de catégorie
-		return null;
+	public Optional<Role> getRole() {
+		// Pas encore de catégorie avant l'âge adulte
+		return Optional.empty();
 	}
 }

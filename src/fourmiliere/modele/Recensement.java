@@ -1,7 +1,9 @@
 package fourmiliere.modele;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Bilan de la composition d'une colonie à un instant donné.
@@ -12,14 +14,17 @@ import java.util.List;
  */
 public class Recensement {
 
-	private HashMap<TypeStade, Integer> nombreParStade;
-	private HashMap<TypeRole, Integer> nombreParRole;
-	private int nombreTotal;
+	private final Map<TypeStade, Integer> nombreParStade;
+	private final Map<TypeRole, Integer> nombreParRole;
+	private final int nombreTotal;
 
-	public Recensement(List<Fourmi> listeFourmis) {
-		this.nombreParStade = new HashMap<TypeStade, Integer>();
-		this.nombreParRole = new HashMap<TypeRole, Integer>();
-		this.nombreTotal = 0;
+	/**
+	 * Créé uniquement par la colonie.
+	 */
+	Recensement(List<Fourmi> listeFourmis) {
+		this.nombreParStade = new EnumMap<TypeStade, Integer>(TypeStade.class);
+		this.nombreParRole = new EnumMap<TypeRole, Integer>(TypeRole.class);
+		this.nombreTotal = listeFourmis.size();
 
 		// On commence par mettre tous les compteurs à zéro
 		for (TypeStade typeStade : TypeStade.values()) {
@@ -31,17 +36,13 @@ public class Recensement {
 
 		// Puis on compte chaque fourmi
 		for (Fourmi fourmi : listeFourmis) {
-			this.nombreTotal = this.nombreTotal + 1;
+			TypeStade typeStade = fourmi.getTypeStade();
+			this.nombreParStade.put(typeStade, this.nombreParStade.get(typeStade) + 1);
 
-			TypeStade typeStade = fourmi.getStade().getType();
-			int ancienNombreStade = this.nombreParStade.get(typeStade);
-			this.nombreParStade.put(typeStade, ancienNombreStade + 1);
-
-			// Seuls les adultes ont une catégorie
-			if (fourmi.estAdulte()) {
-				TypeRole typeRole = fourmi.getStade().getRole().getType();
-				int ancienNombreRole = this.nombreParRole.get(typeRole);
-				this.nombreParRole.put(typeRole, ancienNombreRole + 1);
+			// L'Optional est vide pour les fourmis qui ne sont pas adultes
+			Optional<TypeRole> typeRole = fourmi.getTypeRole();
+			if (typeRole.isPresent()) {
+				this.nombreParRole.put(typeRole.get(), this.nombreParRole.get(typeRole.get()) + 1);
 			}
 		}
 	}

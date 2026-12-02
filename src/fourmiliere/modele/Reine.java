@@ -5,9 +5,6 @@ package fourmiliere.modele;
  */
 public class Reine implements Role {
 
-	public Reine() {
-	}
-
 	@Override
 	public TypeRole getType() {
 		return TypeRole.REINE;
