@@ -73,7 +73,12 @@ public class Colonie {
 		// On parcourt une copie : la liste peut grandir pendant la journée (ponte)
 		List<Fourmi> presentesCeMatin = new ArrayList<Fourmi>(this.listeFourmis);
 		for (Fourmi fourmi : presentesCeMatin) {
+			TypeStade stadeAvant = fourmi.getTypeStade();
 			fourmi.passerUnJour(this);
+			TypeStade stadeApres = fourmi.getTypeStade();
+			if (stadeApres != stadeAvant) {
+				this.notifierChangementStade(fourmi, stadeAvant);
+			}
 		}
 
 		this.retirerLesFourmisMortes();
@@ -97,7 +102,7 @@ public class Colonie {
 			Fourmi fourmi = iterateur.next();
 			if (!fourmi.estVivante()) {
 				iterateur.remove();
-				// T4 : prévenir les écouteurs du décès
+				this.notifierDeces(fourmi);
 			}
 		}
 	}
@@ -147,8 +152,26 @@ public class Colonie {
 	 */
 	Fourmi pondre() {
 		Fourmi oeuf = this.ajouterFourmi(new Oeuf());
-		// T4 : prévenir les écouteurs de la naissance
+		this.notifierNaissance(oeuf);
 		return oeuf;
+	}
+
+	private void notifierNaissance(Fourmi fourmi) {
+		for (EcouteurColonie ecouteur : new ArrayList<EcouteurColonie>(this.listeEcouteurs)) {
+			ecouteur.naissance(fourmi);
+		}
+	}
+
+	private void notifierChangementStade(Fourmi fourmi, TypeStade ancienStade) {
+		for (EcouteurColonie ecouteur : new ArrayList<EcouteurColonie>(this.listeEcouteurs)) {
+			ecouteur.changementStade(fourmi, ancienStade);
+		}
+	}
+
+	private void notifierDeces(Fourmi fourmi) {
+		for (EcouteurColonie ecouteur : new ArrayList<EcouteurColonie>(this.listeEcouteurs)) {
+			ecouteur.deces(fourmi);
+		}
 	}
 
 	/**
