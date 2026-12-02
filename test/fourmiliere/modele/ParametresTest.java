@@ -84,4 +84,45 @@ public class ParametresTest {
 
 		assertThrows(IllegalArgumentException.class, () -> parametres.setSeuilAdultesPourSexues(-1));
 	}
+
+	@Test
+	public void testLaGrilleParDefautCouvreEnviron200MetresAutourDuNid() {
+		Parametres parametres = new Parametres();
+
+		int demiLargeurEnMetres = parametres.getLargeurGrille() / 2 * parametres.getMetresParCellule();
+		assertEquals(200, demiLargeurEnMetres);
+		assertEquals(100, parametres.getPasParJour());
+	}
+
+	@Test
+	public void testLesParametresSpatiauxSontModifiables() {
+		Parametres parametres = new Parametres();
+
+		parametres.setLargeurGrille(30);
+		parametres.setHauteurGrille(20);
+		parametres.setMetresParCellule(2);
+		parametres.setRayonNid(0);
+		parametres.setDensiteRochers(0);
+		parametres.setPasParJour(1);
+
+		assertEquals(30, parametres.getLargeurGrille());
+		assertEquals(20, parametres.getHauteurGrille());
+		assertEquals(2, parametres.getMetresParCellule());
+		assertEquals(0, parametres.getRayonNid());
+		assertEquals(0.0, parametres.getDensiteRochers());
+		assertEquals(1, parametres.getPasParJour());
+	}
+
+	@Test
+	public void testLesParametresSpatiauxIncoherentsSontRefuses() {
+		Parametres parametres = new Parametres();
+
+		assertThrows(IllegalArgumentException.class, () -> parametres.setLargeurGrille(0));
+		assertThrows(IllegalArgumentException.class, () -> parametres.setHauteurGrille(-5));
+		assertThrows(IllegalArgumentException.class, () -> parametres.setMetresParCellule(0));
+		assertThrows(IllegalArgumentException.class, () -> parametres.setRayonNid(-1));
+		assertThrows(IllegalArgumentException.class, () -> parametres.setDensiteRochers(-0.1));
+		assertThrows(IllegalArgumentException.class, () -> parametres.setDensiteRochers(1));
+		assertThrows(IllegalArgumentException.class, () -> parametres.setPasParJour(0));
+	}
 }
