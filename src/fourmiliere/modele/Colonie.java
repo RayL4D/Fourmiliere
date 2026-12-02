@@ -18,7 +18,6 @@ public class Colonie {
 	private final List<Fourmi> listeFourmis;
 	private final List<EcouteurColonie> listeEcouteurs;
 	private final Parametres parametres;
-	private final Random hasard;
 	private final AttributionRoles attributionRoles;
 	private int prochainIdentifiant;
 	private int jour;
@@ -42,7 +41,6 @@ public class Colonie {
 		this.listeFourmis = new ArrayList<Fourmi>();
 		this.listeEcouteurs = new ArrayList<EcouteurColonie>();
 		this.parametres = parametres;
-		this.hasard = hasard;
 		this.attributionRoles = new AttributionRoles(parametres, hasard);
 		this.prochainIdentifiant = 1;
 		this.jour = 0;
@@ -181,19 +179,5 @@ public class Colonie {
 	Role attribuerRole() {
 		int nombreAdultes = this.getRecensement().getNombre(TypeStade.ADULTE);
 		return this.attributionRoles.choisirRole(nombreAdultes);
-	}
-
-	/**
-	 * Générateur aléatoire partagé par le modèle (tirages reproductibles).
-	 */
-	Random getHasard() {
-		return this.hasard;
-	}
-
-	/**
-	 * Écouteurs abonnés (utilisé par T4 pour les notifications).
-	 */
-	List<EcouteurColonie> getEcouteurs() {
-		return this.listeEcouteurs;
 	}
 }

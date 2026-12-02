@@ -1,6 +1,7 @@
 package fourmiliere.modele;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -123,12 +124,39 @@ public class AttributionRolesTest {
 	}
 
 	@Test
-	public void testSiSeulsLesSexuesSontPossiblesUneJeuneColonieNePeutRienProduire() {
+	public void testSiSeulsLesSexuesSontPossiblesLeSeuilEstIgnore() {
 		Parametres parametres = this.creerParametresSansProportion();
 		parametres.setProportion(TypeRole.SEXUE, 1);
 		AttributionRoles attribution = new AttributionRoles(parametres, new Random(42));
 
-		assertThrows(IllegalStateException.class, () -> attribution.choisirRole(10));
+		// Colonie jeune, mais aucune autre catégorie possible : on ne bloque pas la simulation
+		assertEquals(TypeRole.SEXUE, attribution.choisirRole(10).getType());
+	}
+
+	@Test
+	public void testUneJeuneColonieOuSeulsLesSexuesSontPossiblesContinueDeVivre() {
+		Parametres parametres = this.creerParametresSansProportion();
+		parametres.setProportion(TypeRole.SEXUE, 1);
+		Colonie colonie = new Colonie(parametres, new Random(42));
+		Fourmi fourmi = colonie.ajouterFourmi(new Nymphe());
+
+		colonie.avancer(17);
+
+		assertEquals(TypeRole.SEXUE, fourmi.getTypeRole().get());
+	}
+
+	@Test
+	public void testChaqueTypeCreeLaBonneCategorie() {
+		for (TypeRole typeRole : TypeRole.values()) {
+			assertEquals(typeRole, typeRole.creerRole().getType());
+		}
+	}
+
+	@Test
+	public void testChaqueTirageDonneUnNouvelObjetCategorie() {
+		AttributionRoles attribution = new AttributionRoles(new Parametres(), new Random(42));
+
+		assertNotSame(attribution.choisirRole(100), attribution.choisirRole(100));
 	}
 
 	@Test
