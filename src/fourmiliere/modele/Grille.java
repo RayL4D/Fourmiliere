@@ -37,17 +37,80 @@ public class Grille {
 	}
 
 	/**
-	 * Construit l'environnement décrit par les paramètres, avec le nid au
-	 * centre de la grille.
+	 * Construit l'environnement décrit par les paramètres, en trois étapes :
+	 * 1) une grille entièrement en terre, avec le centre du nid au milieu ;
+	 * 2) les cases du nid : un disque de rayon rayonNid autour du centre ;
+	 * 3) les rochers : chaque case hors du nid devient un rocher avec une
+	 *    probabilité égale à densiteRochers (le nid n'a jamais de rocher).
 	 *
-	 * Bouchon provisoire (étape 3, T1) : tout est en terre.
-	 * T2 ajoute les cases du nid et les rochers.
+	 * Les cases sont parcourues toujours dans le même ordre : avec la même
+	 * graine, on obtient exactement le même terrain.
+	 *
+	 * @throws IllegalArgumentException si le nid ne tient pas dans la grille
 	 */
 	static Grille generer(Parametres parametres, Random hasard) {
 		int largeur = parametres.getLargeurGrille();
 		int hauteur = parametres.getHauteurGrille();
+		int rayonNid = parametres.getRayonNid();
 		Position centre = new Position(largeur / 2, hauteur / 2);
-		return new Grille(largeur, hauteur, centre);
+
+		verifierQueLeNidTientDansLaGrille(largeur, hauteur, centre, rayonNid);
+
+		// 1) Tout en terre
+		Grille grille = new Grille(largeur, hauteur, centre);
+
+		// 2) Le nid
+		for (int x = 0; x < largeur; x++) {
+			for (int y = 0; y < hauteur; y++) {
+				Position position = new Position(x, y);
+				if (estDansLeDisque(position, centre, rayonNid)) {
+					grille.getCellule(position).setNature(NatureCellule.NID);
+				}
+			}
+		}
+
+		// 3) Les rochers, jamais dans le nid
+		double densiteRochers = parametres.getDensiteRochers();
+		for (int x = 0; x < largeur; x++) {
+			for (int y = 0; y < hauteur; y++) {
+				Cellule cellule = grille.getCellule(new Position(x, y));
+				if (cellule.getNature() != NatureCellule.NID) {
+					double tirage = hasard.nextDouble(); // nombre entre 0 et 1
+					if (tirage < densiteRochers) {
+						cellule.setNature(NatureCellule.ROCHER);
+					}
+				}
+			}
+		}
+
+		return grille;
+	}
+
+	/**
+	 * Vrai si la position est dans le disque de centre et de rayon donnés.
+	 * On compare les carrés des distances (théorème de Pythagore) pour
+	 * éviter la racine carrée : dx² + dy² <= rayon².
+	 */
+	private static boolean estDansLeDisque(Position position, Position centre, int rayon) {
+		int ecartX = position.getX() - centre.getX();
+		int ecartY = position.getY() - centre.getY();
+		return ecartX * ecartX + ecartY * ecartY <= rayon * rayon;
+	}
+
+	/**
+	 * Le nid doit tenir entièrement dans la grille : du centre, on doit
+	 * pouvoir aller de rayonNid cases dans chaque direction sans sortir.
+	 * Cette vérification est faite ici et pas dans Parametres, car elle
+	 * dépend de plusieurs paramètres à la fois (largeur, hauteur, rayon) :
+	 * on ne peut la faire qu'une fois qu'ils sont tous fixés.
+	 */
+	private static void verifierQueLeNidTientDansLaGrille(int largeur, int hauteur, Position centre, int rayonNid) {
+		boolean tientEnLargeur = centre.getX() - rayonNid >= 0 && centre.getX() + rayonNid < largeur;
+		boolean tientEnHauteur = centre.getY() - rayonNid >= 0 && centre.getY() + rayonNid < hauteur;
+		if (!tientEnLargeur || !tientEnHauteur) {
+			throw new IllegalArgumentException("Le nid de rayon " + rayonNid
+					+ " ne tient pas dans une grille de " + largeur + " x " + hauteur);
+		}
 	}
 
 	public int getLargeur() {
