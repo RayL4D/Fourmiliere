@@ -50,7 +50,8 @@ public class Adulte implements Stade {
 	/**
 	 * Un pas d'adulte : la stratégie de sa catégorie choisit la prochaine
 	 * case. Une case hors grille, inaccessible (rocher) ou à plus d'une case
-	 * de distance est refusée.
+	 * de distance est refusée. Une fois arrivée, la catégorie réagit à la
+	 * case (ex. une ouvrière ramasse ou dépose de la nourriture).
 	 */
 	@Override
 	public void seDeplacer(Fourmi fourmi, Colonie colonie) {
@@ -64,5 +65,6 @@ public class Adulte implements Stade {
 					"Déplacement refusé : " + actuelle + " -> " + prochaine);
 		}
 		fourmi.deplacer(prochaine);
+		this.role.apresDeplacement(fourmi, colonie);
 	}
 }

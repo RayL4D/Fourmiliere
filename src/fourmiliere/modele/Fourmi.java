@@ -60,6 +60,18 @@ public class Fourmi {
 		return Optional.empty();
 	}
 
+	/**
+	 * Retourne l'activité de la fourmi (exploration ou retour), ou un
+	 * Optional vide si ce n'est pas une ouvrière adulte.
+	 */
+	public Optional<TypeActivite> getTypeActivite() {
+		Optional<Role> role = this.stade.getRole();
+		if (role.isPresent()) {
+			return role.get().getTypeActivite();
+		}
+		return Optional.empty();
+	}
+
 	public boolean estVivante() {
 		return this.vivante;
 	}

@@ -37,11 +37,15 @@ public class Grille {
 	}
 
 	/**
-	 * Construit l'environnement décrit par les paramètres, en trois étapes :
+	 * Construit l'environnement décrit par les paramètres, en quatre étapes :
 	 * 1) une grille entièrement en terre, avec le centre du nid au milieu ;
 	 * 2) les cases du nid : un disque de rayon rayonNid autour du centre ;
 	 * 3) les rochers : chaque case hors du nid devient un rocher avec une
-	 *    probabilité égale à densiteRochers (le nid n'a jamais de rocher).
+	 *    probabilité égale à densiteRochers (le nid n'a jamais de rocher) ;
+	 * 4) la nourriture : nombreSources tas de quantiteParSource unités, chacun
+	 *    sur une case de terre différente tirée au hasard (jamais dans le nid
+	 *    ni sur un rocher). S'il y a moins de cases de terre que de tas, chaque
+	 *    case de terre reçoit un tas.
 	 *
 	 * Les cases sont parcourues toujours dans le même ordre : avec la même
 	 * graine, on obtient exactement le même terrain.
@@ -83,7 +87,32 @@ public class Grille {
 			}
 		}
 
+		// 4) La nourriture, sur des cases de terre toutes différentes
+		poserLaNourriture(grille, parametres, hasard);
+
 		return grille;
+	}
+
+	/**
+	 * On fait la liste des cases de terre (toujours dans le même ordre), puis
+	 * on en tire une au hasard pour chaque tas, en la retirant de la liste
+	 * pour ne pas poser deux tas au même endroit.
+	 */
+	private static void poserLaNourriture(Grille grille, Parametres parametres, Random hasard) {
+		List<Cellule> casesDeTerre = new ArrayList<Cellule>();
+		for (int x = 0; x < grille.getLargeur(); x++) {
+			for (int y = 0; y < grille.getHauteur(); y++) {
+				Cellule cellule = grille.getCellule(new Position(x, y));
+				if (cellule.getNature() == NatureCellule.TERRE) {
+					casesDeTerre.add(cellule);
+				}
+			}
+		}
+		int nombreTas = Math.min(parametres.getNombreSources(), casesDeTerre.size());
+		for (int i = 0; i < nombreTas; i++) {
+			Cellule tiree = casesDeTerre.remove(hasard.nextInt(casesDeTerre.size()));
+			tiree.ajouterNourriture(parametres.getQuantiteParSource());
+		}
 	}
 
 	/**
@@ -162,5 +191,18 @@ public class Grille {
 			}
 		}
 		return accessibles;
+	}
+
+	/**
+	 * Total des unités de nourriture encore sur le terrain.
+	 */
+	public int getNourritureRestante() {
+		int total = 0;
+		for (int x = 0; x < this.getLargeur(); x++) {
+			for (int y = 0; y < this.getHauteur(); y++) {
+				total = total + this.cellules[x][y].getNourriture();
+			}
+		}
+		return total;
 	}
 }
