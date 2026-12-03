@@ -11,10 +11,15 @@ package fourmiliere.modele;
  */
 public class Exploration implements Activite {
 
-	/** Partagée par toutes les ouvrières (une stratégie sans état). */
-	private static final StrategieDeplacement CHERCHER = new DeplacementExploration();
+	// Propre à cette sortie : la stratégie garde la destination de l'ouvrière
+	private final StrategieDeplacement chercher;
 
 	private int pas; // pas faits depuis le départ du nid
+
+	public Exploration() {
+		this.chercher = new DeplacementExploration();
+		this.pas = 0;
+	}
 
 	@Override
 	public TypeActivite getType() {
@@ -23,7 +28,7 @@ public class Exploration implements Activite {
 
 	@Override
 	public StrategieDeplacement deplacement() {
-		return CHERCHER;
+		return this.chercher;
 	}
 
 	/**

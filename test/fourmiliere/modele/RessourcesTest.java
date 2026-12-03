@@ -151,7 +151,7 @@ public class RessourcesTest {
 		assertEquals(20, parametres.getNombreSources());
 		assertEquals(50, parametres.getQuantiteParSource());
 		assertEquals(1, parametres.getChargeOuvriere());
-		assertEquals(60, parametres.getPasExploration());
+		assertEquals(100, parametres.getPasExploration());
 	}
 
 	@Test

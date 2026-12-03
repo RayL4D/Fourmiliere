@@ -87,22 +87,79 @@ public class DeplacementsNourritureTest {
 	}
 
 	@Test
-	public void testLExplorationEloigneDuNidEnMoyenne() {
+	public void testLExplorationSuitLaLigneDroiteVersSaDestination() {
+		// Destination en (26, 13) depuis (10, 10) : pente de 3 / 16, loin des axes et des diagonales
 		Grille grille = this.grille();
-		Position depart = new Position(15, 10); // à 5 cases à droite du nid
+		Position depart = new Position(10, 10);
+		Position destination = new Position(26, 13);
+		StrategieDeplacement exploration = new DeplacementExploration(depart, destination);
 		Random hasard = new Random(3);
-		StrategieDeplacement exploration = new DeplacementExploration();
-		int eloignements = 0;
+		Position position = depart;
+		int pasVersLaDestination = 0;
 
-		for (int i = 0; i < NOMBRE_TIRAGES; i++) {
-			Position arrivee = exploration.prochainePosition(depart, grille, hasard);
-			if (arrivee.distance(grille.getCentreNid()) > depart.distance(grille.getCentreNid())) {
-				eloignements = eloignements + 1;
+		for (int pas = 0; pas < 200 && !position.equals(destination); pas++) {
+			Position suivante = exploration.prochainePosition(position, grille, hasard);
+			if (suivante.distance(destination) < position.distance(destination)) {
+				pasVersLaDestination = pasVersLaDestination + 1;
+			}
+			position = suivante;
+		}
+
+		assertEquals(destination, position);
+		assertTrue(pasVersLaDestination >= 16);
+	}
+
+	@Test
+	public void testSansHasardLeCheminEstUneLigneDroite() {
+		// Le long du segment, elle ne s'en écarte jamais de plus d'une demi-case
+		Grille grille = this.grille();
+		Position depart = new Position(10, 10);
+		Position destination = new Position(26, 13);
+		DeplacementExploration exploration = new DeplacementExploration(depart, destination);
+		Random sansHasard = new Random(3) {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public double nextDouble() {
+				return 0; // toujours vers la destination
+			}
+		};
+		Position position = depart;
+
+		while (!position.equals(destination)) {
+			position = exploration.prochainePosition(position, grille, sansHasard);
+			double yIdeal = 10 + 3.0 * (position.getX() - 10) / 16;
+			assertTrue(Math.abs(position.getY() - yIdeal) <= 0.5, "écart en " + position);
+		}
+	}
+
+	@Test
+	public void testLesOuvrieresNePartentPasEnCroix() {
+		// 1000 sorties de 30 pas depuis le nid. On regarde la direction d'arrivée :
+		// à ±10° près d'un axe, ou à ±10° près d'une diagonale.
+		Grille grille = new Grille(101, 101, new Position(50, 50));
+		Random hasard = new Random(3);
+		int presDesAxes = 0;
+		int presDesDiagonales = 0;
+
+		for (int sortie = 0; sortie < 1000; sortie++) {
+			StrategieDeplacement exploration = new DeplacementExploration();
+			Position position = grille.getCentreNid();
+			for (int pas = 0; pas < 30; pas++) {
+				position = exploration.prochainePosition(position, grille, hasard);
+			}
+			double degres = Math.toDegrees(Math.atan2(position.getY() - 50, position.getX() - 50));
+			double dansLeQuart = ((degres % 90) + 90) % 90; // 0 = axe, 45 = diagonale
+			if (dansLeQuart < 10 || dansLeQuart > 80) {
+				presDesAxes = presDesAxes + 1;
+			} else if (dansLeQuart > 35 && dansLeQuart < 55) {
+				presDesDiagonales = presDesDiagonales + 1;
 			}
 		}
 
-		// 3 voisines sur 8 éloignent : 37 % au hasard, environ 81 % avec la préférence
-		assertTrue(eloignements > 700, "éloignements : " + eloignements);
+		// Avec l'ancienne règle (« s'éloigner du nid ») : 75 % près des axes, 0 % près des diagonales
+		assertTrue(presDesAxes < 300, "près des axes : " + presDesAxes);
+		assertTrue(presDesDiagonales > 150, "près des diagonales : " + presDesDiagonales);
 	}
 
 	@Test

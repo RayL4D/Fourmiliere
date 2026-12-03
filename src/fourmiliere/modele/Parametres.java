@@ -55,11 +55,12 @@ public class Parametres {
 		this.pasParJour = 100;
 
 		// Nourriture (étape 4) : 20 tas de 50 unités ; une ouvrière porte 1 unité
-		// et rentre au nid si elle n'a rien trouvé au bout de 60 pas
+		// et rentre au nid si elle n'a rien trouvé au bout de 100 pas (assez pour
+		// atteindre les coins de la grille, à 50 cases du nid)
 		this.nombreSources = 20;
 		this.quantiteParSource = 50;
 		this.chargeOuvriere = 1;
-		this.pasExploration = 60;
+		this.pasExploration = 100;
 
 		// Durée de vie adulte en jours, comptée à partir du passage à l'âge adulte
 		this.dureesVie = new EnumMap<TypeRole, Integer>(TypeRole.class);
