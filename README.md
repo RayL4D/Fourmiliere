@@ -105,7 +105,53 @@ sans ouvrir de fenêtre. Il vérifie : une ellipse par adulte et aucune pour le 
 le fait que la vue ne modifie pas le modèle, et la disparition de l'ellipse d'une fourmi morte.
 Si besoin, ajouter `-Djava.awt.headless=true` aux arguments de la VM de la configuration JUnit.
 
+## Extension choisie : la nourriture (étape 4)
+
+**Pourquoi.** En plus du socle (étapes 1 à 3), le sujet demande au moins un mécanisme significatif.
+Nous avons choisi la recherche de nourriture :
+- elle ajoute la troisième dimension du sujet, **l'activité**, séparée du stade et de la catégorie :
+  une ouvrière adulte **explore**, puis **rapporte** ce qu'elle a trouvé ;
+- elle réutilise le patron Stratégie de l'étape 3 : explorer et rentrer sont deux nouvelles
+  `StrategieDeplacement`, sans modifier `Fourmi` ;
+- le comportement se voit (tas, ouvrières chargées, stock) et se teste ;
+- les phéromones pourraient s'y ajouter plus tard par une stratégie de plus.
+
+**Règles.**
+1. À la génération du terrain, `nombreSources` tas de `quantiteParSource` unités sont posés sur des cases
+   de terre différentes, tirées au hasard (jamais dans le nid ni sur un rocher).
+2. **Exploration** (`DeplacementExploration`) : si l'ouvrière voit de la nourriture (à 3 cases au plus), elle s'en
+   approche ; sinon elle marche au hasard en préférant les voisines qui l'éloignent du nid (7 fois sur 10).
+3. **Collecte** : sur une case de nourriture, elle prend au plus `chargeOuvriere` unités et passe en activité **retour**.
+   Si elle n'a rien trouvé au bout de `pasExploration` pas, elle rentre **bredouille** : sans cette règle, les
+   ouvrières finissaient toutes coincées au bord de la grille.
+4. **Retour** (`RetourAuNid`) : elle va sur la voisine la plus proche du centre du nid ; si un rocher la bloque,
+   elle fait un pas de côté au hasard, ce qui lui fait contourner l'obstacle.
+5. **Dépôt** : sur une case du nid, elle dépose sa charge (s'il y en a une) dans le stock de la colonie et repart explorer.
+6. Reine, soldats et sexués ne changent pas.
+
+**Conception.**
+- `Activite` (patron État) : `Exploration` (qui compte ses pas) et `Retour` (qui garde sa charge, 0 si bredouille). Chaque `Ouvriere` garde son activité
+  et lui délègue son déplacement et ce qui se passe après chaque pas ; l'activité rend l'activité suivante.
+- `Role.apresDeplacement()` est appelé par `Adulte.seDeplacer` après chaque pas. Il ne fait rien pour les autres catégories.
+- `TypeActivite` (EXPLORATION, RETOUR) sert aux vues, via `Fourmi.getTypeActivite()`.
+- La nourriture est dans `Cellule` ; le stock dans `Colonie`. Seul le modèle peut les modifier (visibilité paquetage).
+
+| Paramètre | Valeur par défaut | Origine |
+|---|---|---|
+| Nombre de tas de nourriture | 20 | choix de l'équipe |
+| Unités par tas | 50 | choix de l'équipe |
+| Unités portées par une ouvrière | 1 | choix de l'équipe |
+| Pas d'exploration avant de rentrer bredouille | 60 | choix de l'équipe |
+
+**Vues.** Dans `VueGrille`, une case de nourriture est verte, de plus en plus pâle quand le tas s'épuise, et redevient
+de la terre quand il est vide. Une ouvrière qui rentre au nid est verte foncée. Le panneau affiche le stock du nid
+et la nourriture restante. Le bilan de `VueTexte` donne les mêmes chiffres.
+
+**Tests.** `RessourcesTest` (pose des tas, prélèvement, stock, paramètres), `ActivitesTest` (collecte, retour, dépôt,
+même objet `Fourmi`), `DeplacementsNourritureTest` (règles d'exploration et de retour sur des grilles faites à la main).
+
 ## Simplifications
-- Pas encore d'alimentation : la ponte et la survie ne dépendent pas des réserves.
+- La nourriture rapportée s'accumule : la ponte et la survie ne dépendent pas encore des réserves.
+- Une ouvrière voit la nourriture à 3 cases, sans mémoire du chemin ; pas encore de phéromones.
 - Pas de mort anticipée ; seul l'âge adulte compte pour la durée de vie.
 - Les durées de vie sont comptées à partir du passage à l'âge adulte (autorisé par l'énoncé).

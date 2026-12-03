@@ -79,6 +79,10 @@ public final class VueTexte implements EcouteurColonie {
 			this.sortie.println("  " + typeRole + " : " + recensement.getNombre(typeRole));
 		}
 
+		this.sortie.println("Nourriture :");
+		this.sortie.println("  Stock au nid : " + this.colonie.getStockNourriture());
+		this.sortie.println("  Reste sur le terrain : " + this.colonie.getGrille().getNourritureRestante());
+
 		this.sortie.println("Évènements depuis le dernier bilan :");
 		this.sortie.println("  Naissances : " + this.naissances);
 		this.sortie.println("  Changements de stade : " + this.changementsStade);

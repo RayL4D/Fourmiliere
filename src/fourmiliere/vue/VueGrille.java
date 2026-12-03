@@ -3,9 +3,11 @@ package fourmiliere.vue;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Point;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -19,6 +21,7 @@ import fourmiliere.modele.Grille;
 import fourmiliere.modele.NatureCellule;
 import fourmiliere.modele.Position;
 import fourmiliere.modele.Recensement;
+import fourmiliere.modele.TypeActivite;
 import fourmiliere.modele.TypeRole;
 import fourmiliere.modele.TypeStade;
 import nicellipse.component.NiEllipse;
@@ -30,15 +33,20 @@ import nicellipse.component.NiSpace;
  * Vue graphique 2D (Nicellipse) de la colonie et de son environnement.
  *
  * - le terrain : un NiRectangle par case, colorié selon sa nature ;
+ * - la nourriture (étape 4) : les cases qui en ont sont vertes, d'autant
+ *   plus pâles que le tas s'épuise ; elles redeviennent de la terre quand
+ *   il est vide ;
  * - un NiEllipse par fourmi adulte, dont la couleur et la taille dépendent
- *   de sa catégorie (table EnumMap, sans switch) ;
+ *   de sa catégorie (table EnumMap, sans switch) ; une ouvrière qui
+ *   rentre au nid prend la couleur de son activité ;
  * - le couvain (oeufs, larves, nymphes), qui reste au nid, est résumé par
  *   un compteur posé sur le nid ;
- * - un panneau latéral : jour, pas, effectifs et légende.
+ * - un panneau latéral : jour, pas, effectifs, nourriture et légende.
  *
  * La vue interroge le modèle à chaque appel de {@link #rafraichir()} et ne
  * le modifie jamais : elle n'utilise que des accesseurs publics en lecture
- * (getGrille, getFourmis, getRecensement, getJour, getPas).
+ * (getGrille, getFourmis, getRecensement, getJour, getPas,
+ * getStockNourriture, getTypeActivite, getNourriture).
  * Ce n'est pas elle qui fait avancer la simulation : c'est le contrôleur.
  */
 public class VueGrille {
@@ -71,6 +79,9 @@ public class VueGrille {
 	private static final Map<NatureCellule, Color> COULEURS_TERRAIN = new EnumMap<NatureCellule, Color>(NatureCellule.class);
 	private static final Map<NatureCellule, String> LIBELLES_TERRAIN = new EnumMap<NatureCellule, String>(NatureCellule.class);
 	private static final Map<TypeStade, String> LIBELLES_STADES = new EnumMap<TypeStade, String>(TypeStade.class);
+	// Couleur d'une ouvrière selon son activité ; absente de la table = couleur de sa catégorie
+	private static final Map<TypeActivite, Color> COULEURS_ACTIVITES = new EnumMap<TypeActivite, Color>(TypeActivite.class);
+	private static final Color COULEUR_NOURRITURE = new Color(40, 150, 40);
 
 	static {
 		APPARENCES.put(TypeRole.REINE, new Apparence(new Color(200, 30, 30), 2.2, "Reine"));
@@ -90,6 +101,8 @@ public class VueGrille {
 		LIBELLES_STADES.put(TypeStade.LARVE, "Larves");
 		LIBELLES_STADES.put(TypeStade.NYMPHE, "Nymphes");
 		LIBELLES_STADES.put(TypeStade.ADULTE, "Adultes");
+
+		COULEURS_ACTIVITES.put(TypeActivite.RETOUR, new Color(20, 120, 20));
 	}
 
 	private final Colonie colonie;
@@ -100,11 +113,16 @@ public class VueGrille {
 	private final NiRectangle[][] cases;
 	private final Map<Integer, NiEllipse> ellipsesParIdentifiant;
 	private final NiLabel compteurCouvain;
+	// Cases qui avaient de la nourriture au départ, avec leur quantité initiale
+	private final List<Position> casesNourriture;
+	private final Map<Position, Integer> nourritureInitiale;
 
 	// Panneau latéral
 	private final NiLabel labelJour;
 	private final NiLabel labelPas;
 	private final NiLabel labelTotal;
+	private final NiLabel labelStock;
+	private final NiLabel labelRestante;
 	private final Map<TypeStade, NiLabel> labelsStades;
 	private final Map<TypeRole, NiLabel> labelsRoles;
 
@@ -136,6 +154,8 @@ public class VueGrille {
 		this.terrain.setBounds(MARGE, MARGE, largeurTerrain, hauteurTerrain);
 		this.espace.add(this.terrain);
 		this.cases = new NiRectangle[grille.getLargeur()][grille.getHauteur()];
+		this.casesNourriture = new ArrayList<Position>();
+		this.nourritureInitiale = new HashMap<Position, Integer>();
 		this.construireTerrain(grille);
 
 		this.ellipsesParIdentifiant = new HashMap<Integer, NiEllipse>();
@@ -158,6 +178,12 @@ public class VueGrille {
 		this.labelPas = ajouterLigne(panneau, "", y, false);
 		y += HAUTEUR_LIGNE;
 		this.labelTotal = ajouterLigne(panneau, "", y, false);
+		y += HAUTEUR_LIGNE + 8;
+		ajouterLigne(panneau, "Nourriture", y, true);
+		y += HAUTEUR_LIGNE;
+		this.labelStock = ajouterLigne(panneau, "", y, false);
+		y += HAUTEUR_LIGNE;
+		this.labelRestante = ajouterLigne(panneau, "", y, false);
 		y += HAUTEUR_LIGNE + 8;
 		ajouterLigne(panneau, "Par stade", y, true);
 		y += HAUTEUR_LIGNE;
@@ -184,6 +210,12 @@ public class VueGrille {
 			label.setLocation(MARGE + 18, y);
 			y += HAUTEUR_LIGNE;
 		}
+		panneau.add(creerPastille(COULEUR_NOURRITURE, MARGE, y + 3, 12, false));
+		ajouterLigne(panneau, "Nourriture", y, false).setLocation(MARGE + 18, y);
+		y += HAUTEUR_LIGNE;
+		panneau.add(creerPastille(COULEURS_ACTIVITES.get(TypeActivite.RETOUR), MARGE, y + 3, 12, true));
+		ajouterLigne(panneau, "Ouvrière qui rentre au nid", y, false).setLocation(MARGE + 18, y);
+		y += HAUTEUR_LIGNE;
 		y += 8;
 		ajouterLigne(panneau, "Le cadre blanc sur le nid", y, false);
 		y += HAUTEUR_LIGNE;
@@ -193,8 +225,9 @@ public class VueGrille {
 	}
 
 	/**
-	 * Un NiRectangle par case, colorié selon sa nature. Le terrain ne change
-	 * pas pendant la simulation : il est construit et colorié une seule fois.
+	 * Un NiRectangle par case, colorié selon sa nature. La nature des cases
+	 * ne change pas pendant la simulation : elle est coloriée une seule fois.
+	 * On retient les cases de nourriture : ce sont les seules à recolorier.
 	 */
 	private void construireTerrain(Grille grille) {
 		for (int x = 0; x < grille.getLargeur(); x++) {
@@ -206,8 +239,41 @@ public class VueGrille {
 				rectangle.setBounds(x * this.tailleCase, y * this.tailleCase, this.tailleCase, this.tailleCase);
 				this.cases[x][y] = rectangle;
 				this.terrain.add(rectangle);
+				int nourriture = grille.getCellule(new Position(x, y)).getNourriture();
+				if (nourriture > 0) {
+					this.casesNourriture.add(new Position(x, y));
+					this.nourritureInitiale.put(new Position(x, y), nourriture);
+				}
 			}
 		}
+	}
+
+	/**
+	 * Recolorie les cases de nourriture selon ce qu'il reste du tas.
+	 */
+	private void rafraichirNourriture() {
+		Grille grille = this.colonie.getGrille();
+		for (Position position : this.casesNourriture) {
+			int restante = grille.getCellule(position).getNourriture();
+			Color couleur = couleurNourriture(restante, this.nourritureInitiale.get(position));
+			this.cases[position.getX()][position.getY()].setBackground(couleur);
+		}
+	}
+
+	/**
+	 * Vert franc pour un tas plein, de plus en plus pâle quand il s'épuise,
+	 * couleur de la terre quand il est vide.
+	 */
+	static Color couleurNourriture(int restante, int initiale) {
+		Color terre = COULEURS_TERRAIN.get(NatureCellule.TERRE);
+		if (restante <= 0) {
+			return terre;
+		}
+		double part = 0.35 + 0.65 * restante / initiale; // jamais trop pâle tant qu'il en reste
+		return new Color(
+				(int) Math.round(terre.getRed() + (COULEUR_NOURRITURE.getRed() - terre.getRed()) * part),
+				(int) Math.round(terre.getGreen() + (COULEUR_NOURRITURE.getGreen() - terre.getGreen()) * part),
+				(int) Math.round(terre.getBlue() + (COULEUR_NOURRITURE.getBlue() - terre.getBlue()) * part));
 	}
 
 	private static NiLabel ajouterLigne(NiRectangle panneau, String texte, int y, boolean titre) {
@@ -239,6 +305,7 @@ public class VueGrille {
 	 * Ne modifie jamais le modèle.
 	 */
 	public void rafraichir() {
+		this.rafraichirNourriture();
 		this.rafraichirFourmis();
 		Recensement recensement = this.colonie.getRecensement();
 		this.rafraichirCouvain(recensement);
@@ -264,6 +331,7 @@ public class VueGrille {
 					this.calqueFourmis.add(ellipse);
 				}
 				ellipse.setCenter(this.centreDeLaCase(fourmi.getPosition()));
+				ellipse.setBackground(couleurFourmi(typeRole.get(), fourmi.getTypeActivite()));
 			}
 		}
 		// Retirer les ellipses des fourmis mortes
@@ -274,6 +342,17 @@ public class VueGrille {
 			this.calqueFourmis.remove(entree.getValue());
 			return true;
 		});
+	}
+
+	/**
+	 * Couleur de la catégorie, sauf si l'activité de l'ouvrière a sa propre
+	 * couleur (ex. une ouvrière qui rentre au nid).
+	 */
+	static Color couleurFourmi(TypeRole typeRole, Optional<TypeActivite> activite) {
+		if (activite.isPresent() && COULEURS_ACTIVITES.containsKey(activite.get())) {
+			return COULEURS_ACTIVITES.get(activite.get());
+		}
+		return APPARENCES.get(typeRole).couleur;
 	}
 
 	private NiEllipse creerEllipse(Apparence apparence) {
@@ -306,6 +385,8 @@ public class VueGrille {
 		ecrire(this.labelJour, "Jour " + this.colonie.getJour());
 		ecrire(this.labelPas, "Pas " + this.colonie.getPas() + " (" + pasParJour + " pas / jour)");
 		ecrire(this.labelTotal, "Population : " + recensement.getNombreTotal());
+		ecrire(this.labelStock, "Au nid : " + this.colonie.getStockNourriture());
+		ecrire(this.labelRestante, "Sur le terrain : " + this.colonie.getGrille().getNourritureRestante());
 		for (TypeStade typeStade : TypeStade.values()) {
 			ecrire(this.labelsStades.get(typeStade), LIBELLES_STADES.get(typeStade) + " : " + recensement.getNombre(typeStade));
 		}
@@ -363,5 +444,9 @@ public class VueGrille {
 
 	String getTexteJour() {
 		return this.labelJour.getText();
+	}
+
+	String getTexteStock() {
+		return this.labelStock.getText();
 	}
 }

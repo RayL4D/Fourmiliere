@@ -36,6 +36,9 @@ public class VueTexteTest {
 		assertTrue(texteAffiche.contains("OEUF : 2"));
 		assertTrue(texteAffiche.contains("REINE : 1"));
 		assertTrue(texteAffiche.contains("SOLDAT : 0"));
+		// Paramètres par défaut : 20 tas de 50 unités, rien encore rapporté
+		assertTrue(texteAffiche.contains("Stock au nid : 0"));
+		assertTrue(texteAffiche.contains("Reste sur le terrain : 1000"));
 	}
 
 	@Test
