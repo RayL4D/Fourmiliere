@@ -28,4 +28,12 @@ public interface Stade {
 	 * la fourmi de stade (fourmi.changerStade) ou la faire mourir (fourmi.mourir).
 	 */
 	public void passerUnJour(Fourmi fourmi, Colonie colonie);
+
+	/**
+	 * Déplacement éventuel de la fourmi pendant un pas de simulation.
+	 * Par défaut, la fourmi ne bouge pas (c'est le cas du couvain, qui reste
+	 * au nid). Un stade qui se déplace redéfinit cette méthode.
+	 */
+	public default void seDeplacer(Fourmi fourmi, Colonie colonie) {
+	}
 }

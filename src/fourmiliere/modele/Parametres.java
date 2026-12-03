@@ -7,9 +7,13 @@ import java.util.Map;
  * Toutes les valeurs numériques de la simulation, modifiables sans toucher
  * aux traitements.
  *
- * Unité de temps : 1 pas de simulation = 1 jour.
- * Les valeurs par défaut des stades sont celles de l'énoncé ; les durées de
- * vie, la ponte et les proportions sont des choix de l'équipe.
+ * Deux échelles de temps :
+ * - le jour, pour le vieillissement et les stades (Colonie.avancer) ;
+ * - le pas de déplacement (Colonie.avancerPas) : une fourmi se déplace d'au
+ *   plus une case par pas, et pasParJour pas font une journée.
+ * Les valeurs par défaut des stades sont celles de l'énoncé ; les autres
+ * valeurs sont des choix de l'équipe.
+ * Les dimensions de la grille sont lues à la création de la colonie.
  */
 public class Parametres {
 
@@ -18,6 +22,12 @@ public class Parametres {
 	private int dureeNymphe;
 	private int oeufsParJour;
 	private int seuilAdultesPourSexues;
+	private int largeurGrille;
+	private int hauteurGrille;
+	private int metresParCellule;
+	private int rayonNid;
+	private double densiteRochers;
+	private int pasParJour;
 	private final Map<TypeRole, Integer> dureesVie;
 	private final Map<TypeRole, Double> proportions;
 
@@ -29,6 +39,16 @@ public class Parametres {
 
 		// Une jeune colonie ne produit pas de sexués : il faut d'abord assez d'adultes
 		this.seuilAdultesPourSexues = 50;
+
+		// Grille de 100 x 100 cases de 4 m : environ 200 m autour du nid (énoncé)
+		this.largeurGrille = 100;
+		this.hauteurGrille = 100;
+		this.metresParCellule = 4;
+		this.rayonNid = 3;
+		this.densiteRochers = 0.05;
+
+		// 100 pas de déplacement par jour (un pas dure environ 15 minutes)
+		this.pasParJour = 100;
 
 		// Durée de vie adulte en jours, comptée à partir du passage à l'âge adulte
 		this.dureesVie = new EnumMap<TypeRole, Integer>(TypeRole.class);
@@ -123,9 +143,79 @@ public class Parametres {
 		this.proportions.put(typeRole, poids);
 	}
 
-	private static void verifierStrictementPositif(int jours) {
-		if (jours <= 0) {
-			throw new IllegalArgumentException("Une durée doit être strictement positive : " + jours);
+	public int getLargeurGrille() {
+		return this.largeurGrille;
+	}
+
+	public void setLargeurGrille(int cases) {
+		verifierStrictementPositif(cases);
+		this.largeurGrille = cases;
+	}
+
+	public int getHauteurGrille() {
+		return this.hauteurGrille;
+	}
+
+	public void setHauteurGrille(int cases) {
+		verifierStrictementPositif(cases);
+		this.hauteurGrille = cases;
+	}
+
+	/**
+	 * Échelle : taille réelle d'une case en mètres (utilisée par les vues).
+	 */
+	public int getMetresParCellule() {
+		return this.metresParCellule;
+	}
+
+	public void setMetresParCellule(int metres) {
+		verifierStrictementPositif(metres);
+		this.metresParCellule = metres;
+	}
+
+	/**
+	 * Rayon du nid en cases autour du centre (0 = nid d'une seule case).
+	 */
+	public int getRayonNid() {
+		return this.rayonNid;
+	}
+
+	public void setRayonNid(int cases) {
+		if (cases < 0) {
+			throw new IllegalArgumentException("Le rayon du nid ne peut pas être négatif : " + cases);
+		}
+		this.rayonNid = cases;
+	}
+
+	/**
+	 * Probabilité qu'une case hors du nid soit un rocher (inaccessible).
+	 */
+	public double getDensiteRochers() {
+		return this.densiteRochers;
+	}
+
+	public void setDensiteRochers(double densite) {
+		if (densite < 0 || densite >= 1) {
+			throw new IllegalArgumentException("La densité de rochers doit être dans [0, 1[ : " + densite);
+		}
+		this.densiteRochers = densite;
+	}
+
+	/**
+	 * Nombre de pas de déplacement qui font une journée.
+	 */
+	public int getPasParJour() {
+		return this.pasParJour;
+	}
+
+	public void setPasParJour(int pas) {
+		verifierStrictementPositif(pas);
+		this.pasParJour = pas;
+	}
+
+	private static void verifierStrictementPositif(int valeur) {
+		if (valeur <= 0) {
+			throw new IllegalArgumentException("La valeur doit être strictement positive : " + valeur);
 		}
 	}
 }

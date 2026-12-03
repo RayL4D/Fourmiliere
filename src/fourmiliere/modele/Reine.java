@@ -5,6 +5,9 @@ package fourmiliere.modele;
  */
 public class Reine implements Role {
 
+	/** Partagée par toutes les reines (une stratégie sans état). */
+	private static final StrategieDeplacement RESTER_AU_NID = new SurPlace();
+
 	@Override
 	public TypeRole getType() {
 		return TypeRole.REINE;
@@ -21,5 +24,13 @@ public class Reine implements Role {
 		for (int i = 0; i < nombreOeufs; i++) {
 			colonie.pondre();
 		}
+	}
+
+	/**
+	 * La reine reste au nid : elle ne bouge jamais.
+	 */
+	@Override
+	public StrategieDeplacement deplacement() {
+		return RESTER_AU_NID;
 	}
 }

@@ -1,6 +1,7 @@
 package fourmiliere.modele;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
@@ -8,6 +9,8 @@ import java.util.Random;
 
 /**
  * La colonie : elle crée ses fourmis, les regroupe et fait avancer le temps.
+ * Elle possède son environnement (la Grille), mais c'est la Grille qui gère
+ * le terrain.
  *
  * Aucun affichage ici. Les vues demandent un Recensement
  * pour connaître la composition de la colonie, ou s'abonnent comme
@@ -19,8 +22,11 @@ public class Colonie {
 	private final List<EcouteurColonie> listeEcouteurs;
 	private final Parametres parametres;
 	private final AttributionRoles attributionRoles;
+	private final Grille grille;
+	private final Random hasard;
 	private int prochainIdentifiant;
 	private int jour;
+	private int pas;
 
 	/**
 	 * Colonie avec les paramètres par défaut et un hasard non reproductible.
@@ -42,20 +48,51 @@ public class Colonie {
 		this.listeEcouteurs = new ArrayList<EcouteurColonie>();
 		this.parametres = parametres;
 		this.attributionRoles = new AttributionRoles(parametres, hasard);
+		this.grille = Grille.generer(parametres, hasard);
+		this.hasard = hasard;
 		this.prochainIdentifiant = 1;
 		this.jour = 0;
+		this.pas = 0;
 	}
 
 	/**
 	 * Crée une nouvelle fourmi au stade donné, lui donne un identifiant
 	 * unique et l'ajoute à la colonie (installation initiale, ce n'est pas
-	 * une naissance).
+	 * une naissance). Toute fourmi commence au centre du nid.
 	 */
 	public Fourmi ajouterFourmi(Stade stade) {
-		Fourmi nouvelleFourmi = new Fourmi(this.prochainIdentifiant, stade);
+		Fourmi nouvelleFourmi = new Fourmi(this.prochainIdentifiant, stade, this.grille.getCentreNid());
 		this.prochainIdentifiant = this.prochainIdentifiant + 1;
 		this.listeFourmis.add(nouvelleFourmi);
 		return nouvelleFourmi;
+	}
+
+	/**
+	 * Un pas de déplacement : chaque fourmi présente se déplace selon son
+	 * stade. Tous les pasParJour pas, une journée passe (voir avancer()).
+	 */
+	public void avancerPas() {
+		List<Fourmi> presentes = new ArrayList<Fourmi>(this.listeFourmis);
+		for (Fourmi fourmi : presentes) {
+			fourmi.seDeplacer(this);
+		}
+
+		this.pas = this.pas + 1;
+		if (this.pas % this.parametres.getPasParJour() == 0) {
+			this.avancer();
+		}
+	}
+
+	/**
+	 * Fait plusieurs pas de déplacement d'un coup.
+	 */
+	public void avancerPas(int nombreDePas) {
+		if (nombreDePas < 0) {
+			throw new IllegalArgumentException("Le nombre de pas ne peut pas être négatif : " + nombreDePas);
+		}
+		for (int i = 0; i < nombreDePas; i++) {
+			this.avancerPas();
+		}
 	}
 
 	/**
@@ -122,8 +159,31 @@ public class Colonie {
 		return this.jour;
 	}
 
+	/**
+	 * Nombre de pas de déplacement depuis le début de la simulation.
+	 */
+	public int getPas() {
+		return this.pas;
+	}
+
 	public Parametres getParametres() {
 		return this.parametres;
+	}
+
+	/**
+	 * L'environnement de la colonie (consultation par les vues).
+	 */
+	public Grille getGrille() {
+		return this.grille;
+	}
+
+	/**
+	 * Copie non modifiable de la population, pour les vues (positions,
+	 * catégories). Les fourmis ne montrent publiquement que des accesseurs
+	 * en lecture : une vue ne peut rien changer.
+	 */
+	public List<Fourmi> getFourmis() {
+		return Collections.unmodifiableList(new ArrayList<Fourmi>(this.listeFourmis));
 	}
 
 	/**
@@ -179,5 +239,13 @@ public class Colonie {
 	Role attribuerRole() {
 		int nombreAdultes = this.getRecensement().getNombre(TypeStade.ADULTE);
 		return this.attributionRoles.choisirRole(nombreAdultes);
+	}
+
+	/**
+	 * Générateur aléatoire de la simulation, pour les stratégies de
+	 * déplacement (étape 3, T3).
+	 */
+	Random getHasard() {
+		return this.hasard;
 	}
 }
