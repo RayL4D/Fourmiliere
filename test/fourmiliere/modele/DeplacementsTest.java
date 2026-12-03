@@ -148,7 +148,8 @@ public class DeplacementsTest {
 
 	@Test
 	public void testLesStrategiesSontPartageesEntreLesFourmis() {
-		assertSame(new Ouvriere().deplacement(), new Soldat().deplacement());
+		assertSame(new Soldat().deplacement(), new Sexue().deplacement());
+		assertSame(new Ouvriere().deplacement(), new Ouvriere().deplacement()); // même activité
 		assertSame(new Reine().deplacement(), new Reine().deplacement());
 	}
 
