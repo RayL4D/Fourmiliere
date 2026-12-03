@@ -5,6 +5,9 @@ package fourmiliere.modele;
  */
 public class Reine implements Role {
 
+	/** Partagée par toutes les reines (une stratégie sans état). */
+	private static final StrategieDeplacement RESTER_AU_NID = new SurPlace();
+
 	@Override
 	public TypeRole getType() {
 		return TypeRole.REINE;
@@ -28,6 +31,6 @@ public class Reine implements Role {
 	 */
 	@Override
 	public StrategieDeplacement deplacement() {
-		return new SurPlace();
+		return RESTER_AU_NID;
 	}
 }

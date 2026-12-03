@@ -193,14 +193,16 @@ public class VueGrille {
 	}
 
 	/**
-	 * Un NiRectangle par case. Le terrain est construit une seule fois ;
-	 * les couleurs sont relues à chaque rafraîchissement.
+	 * Un NiRectangle par case, colorié selon sa nature. Le terrain ne change
+	 * pas pendant la simulation : il est construit et colorié une seule fois.
 	 */
 	private void construireTerrain(Grille grille) {
 		for (int x = 0; x < grille.getLargeur(); x++) {
 			for (int y = 0; y < grille.getHauteur(); y++) {
 				NiRectangle rectangle = new NiRectangle();
 				rectangle.setBorder(null);
+				NatureCellule nature = grille.getCellule(new Position(x, y)).getNature();
+				rectangle.setBackground(COULEURS_TERRAIN.get(nature));
 				rectangle.setBounds(x * this.tailleCase, y * this.tailleCase, this.tailleCase, this.tailleCase);
 				this.cases[x][y] = rectangle;
 				this.terrain.add(rectangle);
@@ -233,27 +235,15 @@ public class VueGrille {
 
 	/**
 	 * Relit l'état du modèle et met à jour l'affichage :
-	 * couleurs du terrain, ellipses des adultes, compteur du couvain, panneau.
+	 * ellipses des adultes, compteur du couvain, panneau.
 	 * Ne modifie jamais le modèle.
 	 */
 	public void rafraichir() {
-		this.rafraichirTerrain();
 		this.rafraichirFourmis();
 		Recensement recensement = this.colonie.getRecensement();
 		this.rafraichirCouvain(recensement);
 		this.rafraichirPanneau(recensement);
 		this.espace.repaint();
-	}
-
-	private void rafraichirTerrain() {
-		Grille grille = this.colonie.getGrille();
-		for (int x = 0; x < grille.getLargeur(); x++) {
-			for (int y = 0; y < grille.getHauteur(); y++) {
-				NatureCellule nature = grille.getCellule(new Position(x, y)).getNature();
-				// setBackground ne redessine que si la couleur change
-				this.cases[x][y].setBackground(COULEURS_TERRAIN.get(nature));
-			}
-		}
 	}
 
 	/**

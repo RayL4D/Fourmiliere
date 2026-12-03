@@ -1,6 +1,7 @@
 package fourmiliere.modele;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -143,6 +144,12 @@ public class DeplacementsTest {
 		Position depart = new Position(5, 5);
 
 		assertEquals(depart, new SurPlace().prochainePosition(depart, grilleVide(), new Random(3)));
+	}
+
+	@Test
+	public void testLesStrategiesSontPartageesEntreLesFourmis() {
+		assertSame(new Ouvriere().deplacement(), new Soldat().deplacement());
+		assertSame(new Reine().deplacement(), new Reine().deplacement());
 	}
 
 	// --- Déplacements dans la colonie ---
