@@ -27,6 +27,7 @@ public class Colonie {
 	private int prochainIdentifiant;
 	private int jour;
 	private int pas;
+	private int stockNourriture; // unités rapportées au nid par les ouvrières
 
 	/**
 	 * Colonie avec les paramètres par défaut et un hasard non reproductible.
@@ -53,6 +54,7 @@ public class Colonie {
 		this.prochainIdentifiant = 1;
 		this.jour = 0;
 		this.pas = 0;
+		this.stockNourriture = 0;
 	}
 
 	/**
@@ -196,6 +198,23 @@ public class Colonie {
 			}
 		}
 		return Optional.empty();
+	}
+
+	/**
+	 * Unités de nourriture rapportées au nid depuis le début.
+	 */
+	public int getStockNourriture() {
+		return this.stockNourriture;
+	}
+
+	/**
+	 * Une ouvrière dépose au nid la nourriture qu'elle rapporte.
+	 */
+	void deposerNourriture(int quantite) {
+		if (quantite <= 0) {
+			throw new IllegalArgumentException("La quantité déposée doit être strictement positive : " + quantite);
+		}
+		this.stockNourriture = this.stockNourriture + quantite;
 	}
 
 	/**

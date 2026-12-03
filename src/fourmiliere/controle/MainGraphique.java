@@ -21,7 +21,7 @@ import fourmiliere.vue.VueGrille;
 import fourmiliere.vue.VueTexte;
 
 /**
- * Étape 3 (T4) : démo graphique.
+ * Démo graphique (étape 3, puis nourriture à l'étape 4).
  *
  * Le contrôleur crée la colonie et les deux vues, puis pilote la simulation :
  * un Timer Swing fait avancer le modèle (avancerPas) et demande à la vue

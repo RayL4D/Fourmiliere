@@ -28,6 +28,10 @@ public class Parametres {
 	private int rayonNid;
 	private double densiteRochers;
 	private int pasParJour;
+	private int nombreSources;
+	private int quantiteParSource;
+	private int chargeOuvriere;
+	private int pasExploration;
 	private final Map<TypeRole, Integer> dureesVie;
 	private final Map<TypeRole, Double> proportions;
 
@@ -49,6 +53,14 @@ public class Parametres {
 
 		// 100 pas de déplacement par jour (un pas dure environ 15 minutes)
 		this.pasParJour = 100;
+
+		// Nourriture (étape 4) : 20 tas de 50 unités ; une ouvrière porte 1 unité
+		// et rentre au nid si elle n'a rien trouvé au bout de 100 pas (assez pour
+		// atteindre les coins de la grille, à 50 cases du nid)
+		this.nombreSources = 20;
+		this.quantiteParSource = 50;
+		this.chargeOuvriere = 1;
+		this.pasExploration = 100;
 
 		// Durée de vie adulte en jours, comptée à partir du passage à l'âge adulte
 		this.dureesVie = new EnumMap<TypeRole, Integer>(TypeRole.class);
@@ -211,6 +223,58 @@ public class Parametres {
 	public void setPasParJour(int pas) {
 		verifierStrictementPositif(pas);
 		this.pasParJour = pas;
+	}
+
+	/**
+	 * Nombre de tas de nourriture posés sur la terre à la création du terrain
+	 * (0 = pas de nourriture).
+	 */
+	public int getNombreSources() {
+		return this.nombreSources;
+	}
+
+	public void setNombreSources(int nombre) {
+		if (nombre < 0) {
+			throw new IllegalArgumentException("Le nombre de sources ne peut pas être négatif : " + nombre);
+		}
+		this.nombreSources = nombre;
+	}
+
+	/**
+	 * Unités de nourriture dans chaque tas au départ.
+	 */
+	public int getQuantiteParSource() {
+		return this.quantiteParSource;
+	}
+
+	public void setQuantiteParSource(int unites) {
+		verifierStrictementPositif(unites);
+		this.quantiteParSource = unites;
+	}
+
+	/**
+	 * Unités de nourriture qu'une ouvrière peut porter en une fois.
+	 */
+	public int getChargeOuvriere() {
+		return this.chargeOuvriere;
+	}
+
+	public void setChargeOuvriere(int unites) {
+		verifierStrictementPositif(unites);
+		this.chargeOuvriere = unites;
+	}
+
+	/**
+	 * Nombre de pas qu'une ouvrière explore sans rien trouver avant de
+	 * rentrer au nid (bredouille).
+	 */
+	public int getPasExploration() {
+		return this.pasExploration;
+	}
+
+	public void setPasExploration(int pas) {
+		verifierStrictementPositif(pas);
+		this.pasExploration = pas;
 	}
 
 	private static void verifierStrictementPositif(int valeur) {
