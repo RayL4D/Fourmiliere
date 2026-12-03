@@ -49,6 +49,7 @@ public class MainGraphique {
 	private final VueGrille vueGrille;
 	private final VueTexte vueTexte;
 	private final Timer timer;
+	private final JButton boutonPause;
 	private int pasParImage;
 	private int prochainBilan;
 
@@ -62,6 +63,7 @@ public class MainGraphique {
 		this.prochainBilan = JOURS_ENTRE_BILANS;
 
 		this.timer = new Timer(DELAI_IMAGE_MS, evenement -> this.uneImage());
+		this.boutonPause = new JButton("Pause");
 		this.vueGrille.ajouterCommandes(this.creerCommandes());
 	}
 
@@ -94,6 +96,8 @@ public class MainGraphique {
 
 		if (this.colonie.getRecensement().getNombreTotal() == 0) {
 			this.timer.stop();
+			this.boutonPause.setText("Colonie éteinte");
+			this.boutonPause.setEnabled(false);
 			this.vueTexte.afficherBilan();
 		}
 	}
@@ -101,14 +105,13 @@ public class MainGraphique {
 	private JPanel creerCommandes() {
 		JPanel commandes = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
-		JButton boutonPause = new JButton("Pause");
-		boutonPause.addActionListener(evenement -> {
+		this.boutonPause.addActionListener(evenement -> {
 			if (this.timer.isRunning()) {
 				this.timer.stop();
-				boutonPause.setText("Reprendre");
+				this.boutonPause.setText("Reprendre");
 			} else {
 				this.timer.start();
-				boutonPause.setText("Pause");
+				this.boutonPause.setText("Pause");
 			}
 		});
 
@@ -120,7 +123,7 @@ public class MainGraphique {
 		});
 		labelVitesse.setText(texteVitesse(VITESSE_INITIALE));
 
-		commandes.add(boutonPause);
+		commandes.add(this.boutonPause);
 		commandes.add(new JLabel("   Vitesse :"));
 		commandes.add(curseurVitesse);
 		commandes.add(labelVitesse);
