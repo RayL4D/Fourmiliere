@@ -19,4 +19,12 @@ public interface Role {
 	 */
 	public default void agir(Fourmi fourmi, Colonie colonie) {
 	}
+
+	/**
+	 * Stratégie de déplacement de la catégorie : marche aléatoire par défaut.
+	 * Une catégorie qui se déplace autrement (ex. la reine) la redéfinit.
+	 */
+	public default StrategieDeplacement deplacement() {
+		return new DeplacementAleatoire();
+	}
 }
