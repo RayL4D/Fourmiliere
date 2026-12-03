@@ -120,17 +120,20 @@ Nous avons choisi la recherche de nourriture :
 1. À la génération du terrain, `nombreSources` tas de `quantiteParSource` unités sont posés sur des cases
    de terre différentes, tirées au hasard (jamais dans le nid ni sur un rocher).
 2. **Exploration** (`DeplacementExploration`) : si l'ouvrière voit de la nourriture (à 3 cases au plus), elle s'en
-   approche ; sinon elle marche au hasard en préférant les voisines qui l'éloignent du nid (7 fois sur 10).
+   approche. Sinon, elle se dirige en ligne droite vers une **destination tirée au hasard** sur la grille (une par
+   sortie), avec un pas au hasard 3 fois sur 10. Une première version se contentait de « s'éloigner du nid » : sur
+   une grille, les ouvrières partaient alors en croix, le long des axes, et n'allaient jamais dans les coins.
 3. **Collecte** : sur une case de nourriture, elle prend au plus `chargeOuvriere` unités et passe en activité **retour**.
-   Si elle n'a rien trouvé au bout de `pasExploration` pas, elle rentre **bredouille** : sans cette règle, les
-   ouvrières finissaient toutes coincées au bord de la grille.
+   Si elle n'a rien trouvé au bout de `pasExploration` pas, elle rentre **bredouille**, puis repart vers
+   une autre destination : une ouvrière ne s'égare pas indéfiniment loin du nid.
 4. **Retour** (`RetourAuNid`) : elle va sur la voisine la plus proche du centre du nid ; si un rocher la bloque,
    elle fait un pas de côté au hasard, ce qui lui fait contourner l'obstacle.
 5. **Dépôt** : sur une case du nid, elle dépose sa charge (s'il y en a une) dans le stock de la colonie et repart explorer.
 6. Reine, soldats et sexués ne changent pas.
 
 **Conception.**
-- `Activite` (patron État) : `Exploration` (qui compte ses pas) et `Retour` (qui garde sa charge, 0 si bredouille). Chaque `Ouvriere` garde son activité
+- `Activite` (patron État) : `Exploration` (qui compte ses pas) et `Retour` (qui garde sa charge, 0 si bredouille).
+  Chaque sortie a sa propre `DeplacementExploration`, qui garde sa destination. Chaque `Ouvriere` garde son activité
   et lui délègue son déplacement et ce qui se passe après chaque pas ; l'activité rend l'activité suivante.
 - `Role.apresDeplacement()` est appelé par `Adulte.seDeplacer` après chaque pas. Il ne fait rien pour les autres catégories.
 - `TypeActivite` (EXPLORATION, RETOUR) sert aux vues, via `Fourmi.getTypeActivite()`.
@@ -141,7 +144,7 @@ Nous avons choisi la recherche de nourriture :
 | Nombre de tas de nourriture | 20 | choix de l'équipe |
 | Unités par tas | 50 | choix de l'équipe |
 | Unités portées par une ouvrière | 1 | choix de l'équipe |
-| Pas d'exploration avant de rentrer bredouille | 60 | choix de l'équipe |
+| Pas d'exploration avant de rentrer bredouille | 100 (assez pour atteindre les coins) | choix de l'équipe |
 
 **Vues.** Dans `VueGrille`, une case de nourriture est verte, de plus en plus pâle quand le tas s'épuise, et redevient
 de la terre quand il est vide. Une ouvrière qui rentre au nid est verte foncée. Le panneau affiche le stock du nid
